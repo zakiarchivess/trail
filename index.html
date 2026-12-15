@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindTrail - SuperAdmin Portal & Multi-Account Sync</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        trail: { 50: '#f0fdf4', 500: '#22c55e', 700: '#15803d', 900: '#14532d' }
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        }
+                    },
+                    animation: {
+                        fade: 'fadeIn 0.3s ease-out forwards'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans transition-colors duration-300 min-h-screen flex flex-col selection:bg-red-500 selection:text-white">
+
+    <!-- Navbar -->
+    <header class="bg-gray-800/95 backdrop-blur-md sticky top-0 z-50 border-b border-gray-700 shadow-sm transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex justify-between items-center flex-wrap gap-4">
+            <div class="flex items-center space-x-3 cursor-pointer group" onclick="switchAdminTab('overview')">
+                <div class="flex flex-col">
+                    <span class="text-xl font-bold bg-gradient-to-r from-red-500 to-amber-400 bg-clip-text text-transparent group-hover:scale-105 transition-transform">🛡️ FindTrail SuperAdmin</span>
+                    <span class="text-[10px] text-gray-400 font-semibold tracking-wider">MULTI-ACCOUNT POS SYNC</span>
+                </div>
+            </div>
+
+            <nav class="hidden lg:flex items-center space-x-1 text-xs font-semibold">
+                <button onclick="switchAdminTab('overview')" id="nav-overview" class="px-3 py-2 rounded-xl transition-all duration-200 bg-red-600 text-white shadow-md">Dashboard</button>
+                <button onclick="switchAdminTab('bookings')" id="nav-bookings" class="px-3 py-2 rounded-xl transition-all duration-200 hover:bg-gray-700 text-gray-300">Pesanan</button>
+                <button onclick="switchAdminTab('fleet')" id="nav-fleet" class="px-3 py-2 rounded-xl transition-all duration-200 hover:bg-gray-700 text-gray-300">Armada</button>
+                <button onclick="switchAdminTab('customers')" id="nav-customers" class="px-3 py-2 rounded-xl transition-all duration-200 hover:bg-gray-700 text-gray-300">Pelanggan</button>
+                <button onclick="switchAdminTab('reports')" id="nav-reports" class="px-3 py-2 rounded-xl transition-all duration-200 hover:bg-gray-700 text-gray-300">Laporan</button>
+                <button onclick="switchAdminTab('pricing')" id="nav-pricing" class="px-3 py-2 rounded-xl transition-all duration-200 hover:bg-gray-700 text-gray-300">Tarif</button>
+                <button onclick="switchAdminTab('gps')" id="nav-gps" class="px-3 py-2 rounded-xl transition-all duration-200 hover:bg-gray-700 text-gray-300">GPS</button>
+                <a href="customer.html" target="_blank" class="px-3 py-2 rounded-xl bg-green-600/20 hover:bg-green-600/30 text-green-400 transition border border-green-500/30 flex items-center space-x-1 ml-2"><i class="fa-solid fa-store mr-1"></i><span>POS</span></a>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2 bg-gray-900 px-3 py-1.5 rounded-xl border border-gray-700 shadow-sm">
+                    <div class="w-7 h-7 bg-red-600 rounded-full flex items-center justify-center font-bold text-white text-[10px] shadow-md">SA</div>
+                    <span class="text-xs font-semibold text-white hidden sm:inline">SuperAdmin</span>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Subnav Bar -->
+        <div class="lg:hidden flex overflow-x-auto space-x-2 px-4 py-2 bg-gray-850 border-t border-gray-700 text-xs font-semibold">
+            <button onclick="switchAdminTab('overview')" id="mobnav-overview" class="px-3 py-1.5 rounded-lg whitespace-nowrap bg-red-600 text-white">Dashboard</button>
+            <button onclick="switchAdminTab('bookings')" id="mobnav-bookings" class="px-3 py-1.5 rounded-lg whitespace-nowrap bg-gray-700 text-gray-300">Pesanan</button>
+            <button onclick="switchAdminTab('fleet')" id="mobnav-fleet" class="px-3 py-1.5 rounded-lg whitespace-nowrap bg-gray-700 text-gray-300">Armada</button>
+            <button onclick="switchAdminTab('customers')" id="mobnav-customers" class="px-3 py-1.5 rounded-lg whitespace-nowrap bg-gray-700 text-gray-300">Pelanggan</button>
+            <button onclick="switchAdminTab('reports')" id="mobnav-reports" class="px-3 py-1.5 rounded-lg whitespace-nowrap bg-gray-700 text-gray-300">Laporan</button>
+            <a href="customer.html" target="_blank" class="px-3.5 py-1.5 rounded-lg whitespace-nowrap bg-green-600 text-white">Buka POS</a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+
+        <!-- ADMIN TAB 1: OVERVIEW DASHBOARD -->
+        <section id="admin-overview" class="space-y-8 animate-fade">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider">Total Pesanan POS</p>
+                            <h3 id="statTotalBookings" class="text-3xl font-extrabold text-white mt-2">0</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-xl flex items-center justify-center text-xl shadow-inner"><i class="fa-solid fa-ticket"></i></div>
+                    </div>
+                    <span class="text-xs text-green-400 font-semibold mt-3 inline-block"><i class="fa-solid fa-arrow-trend-up mr-1"></i>Multi-Account Sync</span>
+                </div>
+                <div class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider">Pendapatan Total</p>
+                            <h3 id="statTotalRevenue" class="text-3xl font-extrabold text-green-400 mt-2">Rp 0</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-green-500/20 text-green-400 rounded-xl flex items-center justify-center text-xl shadow-inner"><i class="fa-solid fa-wallet"></i></div>
+                    </div>
+                    <span class="text-xs text-green-400 font-semibold mt-3 inline-block"><i class="fa-solid fa-arrow-trend-up mr-1"></i>Tersinkronisasi</span>
+                </div>
+                <div class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider">Total Armada Aktif</p>
+                            <h3 id="statTotalFleet" class="text-3xl font-extrabold text-blue-400 mt-2">6 Unit</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-500/20 text-purple-400 rounded-xl flex items-center justify-center text-xl shadow-inner"><i class="fa-solid fa-van-shuttle"></i></div>
+                    </div>
+                    <span class="text-xs text-blue-400 font-semibold mt-3 inline-block">Siap Disewa</span>
+                </div>
+                <div class="bg-gray-800 border border-gray-700 p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider">Total Akun Pelanggan</p>
+                            <h3 id="statTotalCustomers" class="text-3xl font-extrabold text-amber-400 mt-2">0</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-amber-500/20 text-amber-400 rounded-xl flex items-center justify-center text-xl shadow-inner"><i class="fa-solid fa-users"></i></div>
+                    </div>
+                    <span class="text-xs text-gray-400 font-semibold mt-3 inline-block">Terdaftar di Database</span>
+                </div>
+            </div>
+
+            <!-- Quick Action & Recent System Activity -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="md:col-span-2 bg-gray-800 border border-gray-700 p-6 rounded-3xl shadow-xl transition-colors">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center"><i class="fa-solid fa-chart-line text-red-500 mr-2"></i>Aktivitas Pesanan POS Terbaru</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-gray-300">
+                            <thead class="bg-gray-900 text-gray-400 uppercase text-xs">
+                                <tr>
+                                    <th class="px-3 py-2.5 rounded-l-lg">Akun / Pemesan</th>
+                                    <th class="px-3 py-2.5">Rute</th>
+                                    <th class="px-3 py-2.5">Total</th>
+                                    <th class="px-3 py-2.5 rounded-r-lg">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overviewTableBody" class="divide-y divide-gray-700">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 border border-gray-700 p-6 rounded-3xl shadow-xl flex flex-col justify-between transition-colors">
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-2 flex items-center"><i class="fa-solid fa-shield-halved text-green-400 mr-2"></i>Kontrol SuperAdmin</h3>
+                        <p class="text-gray-400 text-xs mb-6">Kelola pesanan dari berbagai akun pelanggan, laporan, dan armada.</p>
+
+                        <div class="space-y-3">
+                            <a href="customer.html" target="_blank" class="w-full bg-green-600 hover:bg-green-500 text-white p-3 rounded-xl text-left text-sm font-semibold flex justify-between items-center transition shadow-md">
+                                <span><i class="fa-solid fa-store mr-2"></i>Buka Customer POS</span>
+                                <i class="fa-solid fa-external-link text-xs"></i>
+                            </a>
+                            <button onclick="switchAdminTab('bookings')" class="w-full bg-gray-900 hover:bg-gray-750 text-white p-3 rounded-xl border border-gray-700 text-left text-sm font-semibold flex justify-between items-center transition">
+                                <span><i class="fa-solid fa-list-check text-green-400 mr-2"></i>Kelola Pesanan Masuk</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-gray-700 text-center">
+                        <span class="text-xs text-gray-500">FindTrail Multi-Account POS v3.1</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN TAB 2: KELOLA PESANAN (BOOKINGS CRUD) -->
+        <section id="admin-bookings" class="hidden space-y-6 animate-fade">
+            <div class="bg-gray-800 rounded-3xl shadow-2xl p-8 border border-gray-700 transition-colors">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white flex items-center"><i class="fa-solid fa-list-check text-red-500 mr-3"></i>Kelola Pesanan Berdasarkan Akun Pelanggan</h2>
+                        <p class="text-gray-400 text-sm">Setiap pesanan menampilkan akun email pemesan serta opsi Edit & Hapus.</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-gray-300">
+                        <thead class="bg-gray-900 text-gray-400 uppercase text-xs">
+                            <tr>
+                                <th class="px-4 py-3 rounded-l-xl">ID & Akun Pemesan</th>
+                                <th class="px-4 py-3">Kendaraan & Layanan</th>
+                                <th class="px-4 py-3">Rute Makassar</th>
+                                <th class="px-4 py-3">Durasi</th>
+                                <th class="px-4 py-3">Total Harga</th>
+                                <th class="px-4 py-3">Pembayaran</th>
+                                <th class="px-4 py-3 rounded-r-xl text-center">Aksi SuperAdmin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminBookingsTable" class="divide-y divide-gray-700">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN TAB 3: MANAJEMEN ARMADA -->
+        <section id="admin-fleet" class="hidden space-y-6 animate-fade">
+            <div class="bg-gray-800 rounded-3xl shadow-2xl p-8 border border-gray-700 transition-colors">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-white flex items-center"><i class="fa-solid fa-van-shuttle text-purple-400 mr-3"></i>Manajemen Armada & Status Sewa</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="fleetGrid"></div>
+            </div>
+        </section>
+
+        <!-- ADMIN TAB 4: MANAJEMEN PELANGGAN (MULTI-ACCOUNT DATABASE) -->
+        <section id="admin-customers" class="hidden space-y-6 animate-fade">
+            <div class="bg-gray-800 rounded-3xl shadow-2xl p-8 border border-gray-700 transition-colors">
+                <h2 class="text-2xl font-bold text-white mb-2 flex items-center"><i class="fa-solid fa-users text-amber-400 mr-3"></i>Database Akun Pelanggan Terdaftar</h2>
+                <p class="text-gray-400 text-sm mb-6">Akun pelanggan baru yang mendaftar tersimpan secara permanen tanpa saling menimpa.</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-gray-300">
+                        <thead class="bg-gray-900 text-gray-400 uppercase text-xs">
+                            <tr>
+                                <th class="px-4 py-3 rounded-l-xl">Nama Lengkap</th>
+                                <th class="px-4 py-3">Email Akun</th>
+                                <th class="px-4 py-3">Total Pesanan</th>
+                                <th class="px-4 py-3 rounded-r-xl">Status Akun</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminCustomersTable" class="divide-y divide-gray-700">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN TAB 5: LAPORAN -->
+        <section id="admin-reports" class="hidden space-y-6 animate-fade">
+            <div class="bg-gray-800 rounded-3xl shadow-2xl p-8 border border-gray-700 transition-colors space-y-6">
+                <h2 class="text-2xl font-bold text-white flex items-center"><i class="fa-solid fa-file-invoice-dollar text-green-400 mr-3"></i>Laporan Keuangan & Rekapitulasi POS</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gray-900 p-6 rounded-2xl border border-gray-700"><span class="text-xs text-gray-400 block font-semibold">Total Pendapatan POS</span><span id="reportTotalRevenue" class="text-2xl font-extrabold text-green-400 mt-2 block">Rp 0</span></div>
+                    <div class="bg-gray-900 p-6 rounded-2xl border border-gray-700"><span class="text-xs text-gray-400 block font-semibold">Total Transaksi Berhasil</span><span id="reportTotalCount" class="text-2xl font-extrabold text-blue-400 mt-2 block">0</span></div>
+                    <div class="bg-gray-900 p-6 rounded-2xl border border-gray-700"><span class="text-xs text-gray-400 block font-semibold">Metode Pembayaran Dominan</span><span id="reportDominantPayment" class="text-2xl font-extrabold text-purple-400 mt-2 block">QRIS / Tunai</span></div>
+                </div>
+
+                <div class="pt-4">
+                    <h3 class="text-lg font-bold text-white mb-4">Rincian Transaksi Masuk per Akun</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-gray-300">
+                            <thead class="bg-gray-900 text-gray-400 uppercase text-xs">
+                                <tr>
+                                    <th class="px-4 py-3 rounded-l-xl">ID Pesanan</th>
+                                    <th class="px-4 py-3">Akun Pemesan</th>
+                                    <th class="px-4 py-3">Kendaraan</th>
+                                    <th class="px-4 py-3">Metode Bayar</th>
+                                    <th class="px-4 py-3 rounded-r-xl">Nominal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody" class="divide-y divide-gray-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN TAB 6: TARIF -->
+        <section id="admin-pricing" class="hidden space-y-6 animate-fade">
+            <div class="bg-gray-800 rounded-3xl shadow-2xl p-8 border border-gray-700 transition-colors max-w-xl mx-auto">
+                <h2 class="text-2xl font-bold text-white mb-6">Pengaturan Tarif Dasar Harian</h2>
+                <form onsubmit="event.preventDefault(); alert('Tarif berhasil diperbarui!');" class="space-y-4">
+                    <div><label class="block text-xs font-semibold mb-1 text-gray-300">Tarif Motor (GoRide)</label><input type="number" value="100000" class="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-sm text-white"></div>
+                    <div><label class="block text-xs font-semibold mb-1 text-gray-300">Tarif Mobil (GoCar)</label><input type="number" value="250000" class="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-sm text-white"></div>
+                    <div><label class="block text-xs font-semibold mb-1 text-gray-300">Tarif Bus</label><input type="number" value="500000" class="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-sm text-white"></div>
+                    <button type="submit" class="w-full bg-amber-600 text-white font-bold py-3 rounded-xl">Simpan Tarif</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ADMIN TAB 7: GPS -->
+        <section id="admin-gps" class="hidden space-y-6 animate-fade">
+            <div class="bg-gray-800 rounded-3xl p-6 border border-gray-700 shadow-2xl">
+                <h2 class="text-2xl font-bold text-white mb-4">Live GPS Telemetri Armada</h2>
+                <div class="w-full h-[450px] rounded-2xl overflow-hidden border border-gray-700"><iframe class="w-full h-full border-0 filter contrast-125" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d127164.08638063073!2d119.412643!3d-5.147665!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2db2efdb43e4b8f1%3A0x302fa2634dcfb00!2sMakassar%2C%20South%20Sulawesi%2C%20Indonesia!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid" allowfullscreen="" loading="lazy"></iframe></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Edit Order Modal -->
+    <div id="editBookingModal" class="fixed inset-0 bg-black/70 backdrop-blur-md hidden items-center justify-center z-50 p-4 transition-all duration-300">
+        <div class="bg-gray-800 border border-gray-700 rounded-3xl p-6 max-w-md w-full shadow-2xl animate-fade space-y-6">
+            <div class="flex justify-between items-center border-b pb-4 border-gray-700">
+                <h3 class="text-xl font-bold text-white flex items-center"><i class="fa-solid fa-pen-to-square text-amber-400 mr-2"></i>Edit Pesanan POS</h3>
+                <button onclick="closeEditModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <form id="editBookingForm" class="space-y-4">
+                <input type="hidden" id="editBookingId">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1">Nama Pemesan</label>
+                    <input type="text" id="editPemesan" required class="w-full px-4 py-2.5 bg-gray-900 border border-gray-700 text-white rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 mb-1">Tujuan / Rute</label>
+                    <input type="text" id="editTujuan" required class="w-full px-4 py-2.5 bg-gray-900 border border-gray-700 text-white rounded-xl text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Status Pesanan</label>
+                        <select id="editStatus" class="w-full px-4 py-2.5 bg-gray-900 border border-gray-700 text-white rounded-xl text-sm">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Dibatalkan">Dibatalkan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Metode Pembayaran</label>
+                        <select id="editPayment" class="w-full px-4 py-2.5 bg-gray-900 border border-gray-700 text-white rounded-xl text-sm">
+                            <option value="Tunai">Tunai</option>
+                            <option value="QRIS">QRIS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl transition shadow-md">Simpan Perubahan Pesanan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-950 text-gray-400 py-8 text-center border-t border-gray-800 mt-12 transition-colors">
+        <p class="text-sm font-semibold text-white mb-1">FindTrail SuperAdmin Multi-Account Portal</p>
+        <p class="text-xs">&copy; 2025 FindTrail. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function switchAdminTab(tabId) {
+            const tabs = ['overview', 'bookings', 'fleet', 'customers', 'reports', 'pricing', 'gps'];
+            tabs.forEach(t => {
+                const section = document.getElementById(`admin-${t}`);
+                const navBtn = document.getElementById(`nav-${t}`);
+                const mobBtn = document.getElementById(`mobnav-${t}`);
+
+                if (section) {
+                    if (t === tabId) {
+                        section.classList.remove('hidden');
+                        if (navBtn) navBtn.className = 'px-3 py-2 rounded-xl transition-all duration-200 bg-red-600 text-white shadow-md font-bold';
+                        if (mobBtn) mobBtn.className = 'px-3 py-1.5 rounded-lg whitespace-nowrap bg-red-600 text-white font-bold';
+                    } else {
+                        section.classList.add('hidden');
+                        if (navBtn) navBtn.className = 'px-3 py-2 rounded-xl transition-all duration-200 hover:bg-gray-700 text-gray-300';
+                        if (mobBtn) mobBtn.className = 'px-3 py-1.5 rounded-lg whitespace-nowrap bg-gray-700 text-gray-300';
+                    }
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Fleet Data
+        let availableFleet = [
+            { id: 'FL-01', name: 'Shuttle Bus Pariwisata #01', type: 'Bus', rate: 500000, status: 'Tersedia', service: 'Dengan Driver', imageUrl: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600' },
+            { id: 'FL-03', name: 'GoCar SUV Avanza #01', type: 'Mobil', rate: 250000, status: 'Tersedia', service: 'Self-Drive', imageUrl: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600' },
+            { id: 'FL-05', name: 'GoRide Trail Vario #01', type: 'Motor', rate: 100000, status: 'Tersedia', service: 'Self-Drive', imageUrl: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=600' }
+        ];
+
+        function renderFleet() {
+            const grid = document.getElementById('fleetGrid');
+            if (!grid) return;
+            grid.innerHTML = availableFleet.map(f => `
+                <div class="bg-gray-900 border border-gray-700 rounded-2xl overflow-hidden shadow-lg flex flex-col justify-between">
+                    <div class="relative h-40 bg-gray-800"><img src="${f.imageUrl}" class="w-full h-full object-cover"><span class="absolute top-3 left-3 text-xs bg-purple-600 text-white px-2.5 py-1 rounded-full font-bold">${f.type}</span></div>
+                    <div class="p-4"><h4 class="font-bold text-white">${f.name}</h4><p class="text-xs text-gray-400">${f.service}</p><p class="text-xs text-green-400 font-bold mt-2">Rp ${f.rate.toLocaleString('id-ID')} / hari • <span class="text-blue-400">${f.status}</span></p></div>
+                </div>
+            `).join('');
+        }
+        renderFleet();
+
+        // Get Registered Users Database
+        function getRegisteredUsers() {
+            const users = localStorage.getItem('findtrail_registered_users');
+            if (users) return JSON.parse(users);
+            return [
+                { name: 'Andi Farhan', email: 'andi.farhan@email.com', password: 'password123' },
+                { name: 'Siti Aminah', email: 'siti.aminah@email.com', password: 'password123' }
+            ];
+        }
+
+        // Get POS Bookings Database
+        function getStoredBookings() {
+            const data = localStorage.getItem('findtrail_pos_bookings');
+            if (data) return JSON.parse(data);
+            return [
+                { id: 'BK-001', email: 'andi.farhan@email.com', pemesan: 'Andi Farhan', kendaraan: 'Shuttle Bus #01', tujuan: 'Malino', durasi: '2 Hari', harga: 'Rp 1.000.000', payment: 'QRIS', status: 'Aktif' }
+            ];
+        }
+
+        function saveStoredBookings(bookings) {
+            localStorage.setItem('findtrail_pos_bookings', JSON.stringify(bookings));
+        }
+
+        function renderAdminData() {
+            const bookings = getStoredBookings();
+            const users = getRegisteredUsers();
+
+            // 1. Dashboard Stats
+            document.getElementById('statTotalBookings').innerText = bookings.length;
+            document.getElementById('statTotalFleet').innerText = availableFleet.length + ' Unit';
+            document.getElementById('statTotalCustomers').innerText = users.length;
+
+            let totalRev = 0;
+            bookings.forEach(b => {
+                const cleanNum = parseInt(b.harga.replace(/[^0-9]/g, '')) || 0;
+                totalRev += cleanNum;
+            });
+            document.getElementById('statTotalRevenue').innerText = 'Rp ' + totalRev.toLocaleString('id-ID');
+
+            // 2. Overview Table
+            const overviewBody = document.getElementById('overviewTableBody');
+            if (overviewBody) {
+                overviewBody.innerHTML = bookings.slice(0, 4).map(b => `
+                    <tr class="hover:bg-gray-750 transition-colors">
+                        <td class="px-3 py-3 font-semibold text-white">${b.pemesan}<br><span class="text-[10px] text-gray-400 font-normal">${b.email}</span></td>
+                        <td class="px-3 py-3 text-gray-300">${b.tujuan}</td>
+                        <td class="px-3 py-3 text-green-400 font-bold">${b.harga}</td>
+                        <td class="px-3 py-3"><span class="bg-blue-500/20 text-blue-400 text-[10px] px-2 py-0.5 rounded-full">${b.status}</span></td>
+                    </tr>
+                `).join('');
+            }
+
+            // 3. Bookings CRUD Table with Edit & Delete
+            const tbody = document.getElementById('adminBookingsTable');
+            if (tbody) {
+                tbody.innerHTML = bookings.map(b => `
+                    <tr class="hover:bg-gray-750 transition-colors">
+                        <td class="px-4 py-4 font-bold text-red-400">#${b.id}<br><span class="text-xs text-gray-400 font-normal">${b.pemesan} (${b.email})</span></td>
+                        <td class="px-4 py-4 text-gray-300">${b.kendaraan}</td>
+                        <td class="px-4 py-4 text-gray-300">${b.tujuan}</td>
+                        <td class="px-4 py-4 text-gray-300">${b.durasi}</td>
+                        <td class="px-4 py-4 text-green-400 font-bold">${b.harga}</td>
+                        <td class="px-4 py-4"><span class="bg-purple-500/20 text-purple-300 text-xs px-2 py-0.5 rounded-full font-semibold">${b.payment || 'Tunai'}</span></td>
+                        <td class="px-4 py-4 text-center space-x-1">
+                            <button onclick="openEditBookingModal('${b.id}')" class="bg-amber-500/20 text-amber-400 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-amber-500/30 transition" title="Edit Pesanan"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button onclick="deleteBooking('${b.id}')" class="bg-red-500/20 text-red-400 px-2.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-red-500/30 transition" title="Hapus Pesanan"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // 4. Customers Table
+            const customersTable = document.getElementById('adminCustomersTable');
+            if (customersTable) {
+                customersTable.innerHTML = users.map(u => {
+                    const userOrderCount = bookings.filter(b => b.email === u.email).length;
+                    return `
+                        <tr class="hover:bg-gray-750 transition-colors">
+                            <td class="px-4 py-4 font-semibold text-white">${u.name}</td>
+                            <td class="px-4 py-4 text-gray-400">${u.email}</td>
+                            <td class="px-4 py-4 font-bold text-blue-400">${userOrderCount} Pesanan</td>
+                            <td class="px-4 py-4"><span class="bg-green-500/20 text-green-400 text-xs px-2.5 py-1 rounded-full font-semibold">Aktif & Terdaftar</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 5. Reports Table
+            const reportTableBody = document.getElementById('reportTableBody');
+            if (reportTableBody) {
+                document.getElementById('reportTotalRevenue').innerText = 'Rp ' + totalRev.toLocaleString('id-ID');
+                document.getElementById('reportTotalCount').innerText = bookings.length + ' Transaksi';
+
+                reportTableBody.innerHTML = bookings.map(b => `
+                    <tr class="hover:bg-gray-750 transition-colors">
+                        <td class="px-4 py-4 font-bold text-white">#${b.id}</td>
+                        <td class="px-4 py-4 text-gray-300">${b.pemesan} <br><span class="text-xs text-gray-400">${b.email}</span></td>
+                        <td class="px-4 py-4 text-gray-300">${b.kendaraan}</td>
+                        <td class="px-4 py-4"><span class="bg-purple-500/20 text-purple-300 text-xs px-2 py-0.5 rounded-full">${b.payment || 'Tunai'}</span></td>
+                        <td class="px-4 py-4 text-green-400 font-bold">${b.harga}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Edit Booking Functions
+        function openEditBookingModal(id) {
+            const bookings = getStoredBookings();
+            const booking = bookings.find(b => b.id === id);
+            if (!booking) return;
+
+            document.getElementById('editBookingId').value = booking.id;
+            document.getElementById('editPemesan').value = booking.pemesan;
+            document.getElementById('editTujuan').value = booking.tujuan;
+            document.getElementById('editStatus').value = booking.status || 'Aktif';
+            document.getElementById('editPayment').value = booking.payment || 'Tunai';
+
+            document.getElementById('editBookingModal').classList.remove('hidden');
+            document.getElementById('editBookingModal').classList.add('flex');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editBookingModal').classList.remove('flex');
+            document.getElementById('editBookingModal').classList.add('hidden');
+        }
+
+        const editForm = document.getElementById('editBookingForm');
+        if (editForm) {
+            editForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('editBookingId').value;
+                const pemesan = document.getElementById('editPemesan').value;
+                const tujuan = document.getElementById('editTujuan').value;
+                const status = document.getElementById('editStatus').value;
+                const payment = document.getElementById('editPayment').value;
+
+                let bookings = getStoredBookings();
+                const index = bookings.findIndex(b => b.id === id);
+                if (index !== -1) {
+                    bookings[index].pemesan = pemesan;
+                    bookings[index].tujuan = tujuan;
+                    bookings[index].status = status;
+                    bookings[index].payment = payment;
+                    saveStoredBookings(bookings);
+                    renderAdminData();
+                    closeEditModal();
+                    alert(`Pesanan #${id} berhasil diperbarui!`);
+                }
+            });
+        }
+
+        function deleteBooking(id_val) {
+            if (confirm(`Hapus pesanan #${id_val}?`)) {
+                let bookings = getStoredBookings();
+                bookings = bookings.filter(b => b.id !== id_val);
+                saveStoredBookings(bookings);
+                renderAdminData();
+            }
+        }
+
+        renderAdminData();
+    </script>
+</body>
+</html>
